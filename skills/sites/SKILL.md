@@ -160,6 +160,9 @@ per-visitor permission system.
 | PATCH | `/sites/{siteId}` | `{ "name": "New name" }`; changes the name only |
 | POST | `/sites/{siteId}/rotate` | Replaces the manual site token and re-enables a disabled site; new token returned once |
 | DELETE | `/sites/{siteId}` | 202; disables access immediately and queues edge removal, retains data |
+| POST | `/keys` | `{ "name": "Who it is for" }` → 201 with `keyId`, `name` and `key` (shown once): another key for this same account |
+| GET | `/keys` | `{keys:[{keyId,name,createdAt,lastUsedAt,calls}]}`; the extra keys on this account |
+| DELETE | `/keys/{keyId}` | `{keyId,deleted:true}`; that key stops working at once |
 | GET | `/me` | Site details plus `publicFilesUrl` and `siteUrl` |
 | PATCH | `/me` | `{ "name": "New name" }`, site-scoped rename |
 
@@ -168,6 +171,11 @@ Rotation does not resume cancelled builds. Deployed server versions have separat
 for rollback and in-flight requests; rotating a manual token does not revoke those versions.
 Disable the site to refuse every site token. Report a leaked account key to the Cookiejar operator
 for replacement; do not print the credential in the report.
+
+An account can hold up to 20 extra access keys. Each has the same powers as the main key (the same
+sites, the portal sign-in) and its own name, so you can hand one to another person or agent and
+remove just that one later. Rotating the main key leaves the extra keys working. The portal lists
+and creates them under **Access keys** on the account page.
 
 For changes to what is served, compare `buildId` (the active deployment id) and `modifiedAt`.
 Record writes do not imply a new build. Fetch `GET /deploy/{buildId}` for deployment details.
